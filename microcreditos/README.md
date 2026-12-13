@@ -39,6 +39,12 @@ SESSION_EXPIRE_ON_CLOSE=true
 
 Configure um transporte real de email antes de publicar. Para Resend, defina `RESEND_API_KEY` e `MAIL_FROM_ADDRESS` como um endereço remetente verificado no Resend. Em alternativa, configure `MAIL_MAILER=smtp` e as credenciais SMTP. O transporte `log` é recusado para estes códigos para evitar que apareçam nos logs. Execute `php artisan migrate --force` e atualize a cache de configuração depois da atualização.
 
+## Documentos dos clientes
+
+Os novos documentos são guardados no disco privado (`storage/app/private/clients/documents`). Imagens JPEG, PNG e WebP até 5 MB são orientadas e redimensionadas para no máximo 1600 x 1600 px, convertidas para JPEG com qualidade 78 e servidas apenas a utilizadores autenticados com acesso ao cliente. PDFs são mantidos sem recompressão e limitados a 3 MB. A extensão PHP GD tem de estar ativa no alojamento para processar imagens; sem ela, o upload da imagem falha com uma mensagem explícita. Os formatos aceites são JPG, JPEG, PNG, WebP e PDF.
+
+Após a atualização, ative a extensão GD e confirme que `storage/app/private` tem permissões de escrita no Alwaysdata. Execute `php artisan clients:migrate-documents` para mover documentos existentes da pasta pública `../clients` para o armazenamento privado, comprimindo as imagens e removendo os ficheiros antigos apenas após a migração bem-sucedida. Faça uma cópia de segurança antes de executar o comando. Os ficheiros que não forem encontrados são reportados e os respetivos registos não são alterados.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

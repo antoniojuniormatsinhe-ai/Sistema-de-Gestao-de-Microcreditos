@@ -81,8 +81,8 @@
 
                         @if(in_array(strtolower($extensao), ['jpg', 'jpeg', 'png', 'webp']))
                             <div class="flex items-start gap-4">
-                                <div onclick="abrirModal('{{ asset($cliente->bi_document) }}')" class="cursor-pointer group relative">
-                                    <img src="{{ asset($cliente->bi_document) }}" alt="BI Atual" class="w-24 h-24 object-cover rounded-md border border-slate-300 shadow-sm transition-all group-hover:brightness-90">
+                                <div onclick="abrirModal('{{ route('clientes.documento', $cliente->id) }}')" class="cursor-pointer group relative">
+                                    <img src="{{ route('clientes.documento', $cliente->id) }}" alt="BI Atual" class="w-24 h-24 object-cover rounded-md border border-slate-300 shadow-sm transition-all group-hover:brightness-90">
                                     <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                                         <svg class="w-6 h-6 text-white drop-shadow-md" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path></svg>
                                     </div>
@@ -90,7 +90,7 @@
                                 <span class="text-[11px] text-slate-400 mt-1 max-w-[150px]">Clique na imagem para ampliar no ecrã.</span>
                             </div>
                         @else
-                            <a href="{{ asset($cliente->bi_document) }}" target="_blank" class="inline-flex items-center gap-2 text-blue-600 hover:text-blue-800 font-semibold text-sm bg-blue-50 hover:bg-blue-100 px-4 py-2.5 rounded-lg border border-blue-200 shadow-sm transition-colors">
+                            <a href="{{ route('clientes.documento', $cliente->id) }}" target="_blank" class="inline-flex items-center gap-2 text-blue-600 hover:text-blue-800 font-semibold text-sm bg-blue-50 hover:bg-blue-100 px-4 py-2.5 rounded-lg border border-blue-200 shadow-sm transition-colors">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
                                 Abrir Documento PDF
                             </a>
@@ -99,12 +99,16 @@
                 @endif
 
                 <label for="bi_document" class="block text-xs font-semibold text-slate-600 mb-1">Atualizar Documento <span class="font-normal text-slate-400">(Opcional)</span></label>
-                <input type="file" name="bi_document" id="bi_document" accept="image/*,.pdf"
+                <input type="file" name="bi_document" id="bi_document" accept=".jpg,.jpeg,.png,.webp,.pdf"
                     class="w-full text-sm text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-200 border border-slate-300 rounded-lg cursor-pointer bg-white transition-colors">
                 <p class="text-xs text-slate-400 mt-2 flex items-center gap-1">
                     <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     Se enviar um novo ficheiro, este substituirá permanentemente o atual.
                 </p>
+                <p class="mt-1 text-xs text-slate-500">Imagens até 5 MB são redimensionadas para no máximo 1600 px e guardadas em JPEG optimizado. PDFs até 3 MB.</p>
+                @error('bi_document')
+                    <p class="mt-2 text-sm font-medium text-red-600">{{ $message }}</p>
+                @enderror
             </div>
 
             <div>
