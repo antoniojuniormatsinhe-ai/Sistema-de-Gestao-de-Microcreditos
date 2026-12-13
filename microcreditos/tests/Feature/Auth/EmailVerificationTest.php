@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Hash;
 
 test('email verification screen can be rendered', function () {
     $response = $this->get('/verificar-email');
@@ -11,7 +12,7 @@ test('email verification screen can be rendered', function () {
 
 test('email can be verified', function () {
     $user = User::factory()->unverified()->create([
-        'verification_code' => '123456',
+        'verification_code' => Hash::make('123456'),
         'code_expires_at' => Carbon::now()->addMinutes(10),
     ]);
 
@@ -25,7 +26,7 @@ test('email can be verified', function () {
 
 test('email is not verified with invalid hash', function () {
     $user = User::factory()->unverified()->create([
-        'verification_code' => '123456',
+        'verification_code' => Hash::make('123456'),
         'code_expires_at' => Carbon::now()->addMinutes(10),
     ]);
 

@@ -1,19 +1,18 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ClientController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LoanController;
 use App\Http\Controllers\PagamentoController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\VerificationController;
 use App\Http\Controllers\WhatsAppController;
-use App\Models\Loan;
-use Laravel\Socialite\Facades\Socialite;
 use App\Models\User;
-use Illuminate\Support\Facades\Auth;
-
+use App\Services\LoginCodeService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use Laravel\Socialite\Facades\Socialite;
 
 // Carrega as rotas de autenticação padrão do Breeze (login, password reset, etc.)
 require __DIR__.'/auth.php';
@@ -65,8 +64,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
-use Illuminate\Http\Request;
-
 Route::middleware('auth')->group(function () {
     Route::post('/email/verification-notification', function (Request $request) {
         return back();
@@ -76,7 +73,7 @@ Route::middleware('auth')->group(function () {
 Route::get('/auth/google', function () {
     return Socialite::driver('google')->redirect();
 })->name('google.login');
-Route::get('/auth/google/callback', function () {
+Route::get('/auth/google/callback', function (Request $request, LoginCodeService $loginCodeService) {
     // @pest-ignore-next-line
     $googleUser = Socialite::driver('google')->stateless()->user();
 
@@ -89,7 +86,7 @@ Route::get('/auth/google/callback', function () {
         'email_verified_at' => now(),
     ]);
 
-    Auth::login($user);
+    $loginCodeService->start($request, $user);
 
-    return redirect()->intended('/dashboard');
+    return redirect()->route('login.challenge');
 });
