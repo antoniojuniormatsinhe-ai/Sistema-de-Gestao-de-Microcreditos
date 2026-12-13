@@ -95,16 +95,16 @@
                             $extensao = pathinfo($cliente->bi_document, PATHINFO_EXTENSION);
                         @endphp
 
-                        @if (in_array(strtolower($extensao), ['jpg', 'jpeg', 'png']))
+                        @if (in_array(strtolower($extensao), ['jpg', 'jpeg', 'png', 'webp']))
 
-                            <div onclick="abrirModal('{{ asset($cliente->bi_document) }}')"
+                            <div onclick="abrirModal('{{ route('clientes.documento', $cliente->id) }}')"
                                 class="cursor-pointer inline-block group">
-                                <img src="{{ asset($cliente->bi_document) }}" alt="Cópia do BI"
+                                <img src="{{ route('clientes.documento', $cliente->id) }}" alt="Cópia do BI"
                                     class="w-32 h-32 object-cover rounded-lg shadow-sm border group-hover:opacity-90 transition-opacity">
                             </div>
                             <p class="text-xs text-gray-400 mt-1">Clique na imagem para ampliar no ecrã.</p>
                         @else
-                            <a href="{{ asset($cliente->bi_document) }}" target="_blank"
+                            <a href="{{ route('clientes.documento', $cliente->id) }}" target="_blank"
                                 class="inline-flex items-center gap-2 text-blue-600 hover:text-blue-800 font-medium text-sm bg-blue-50 px-3 py-2 rounded-lg border border-blue-100">
                                 Ver documento PDF
                             </a>

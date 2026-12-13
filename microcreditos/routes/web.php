@@ -37,6 +37,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/clientes', [ClientController::class, 'store'])->name('clientes.store');
     Route::get('/clientes/{id}', [ClientController::class, 'show'])->name('clientes.show');
     Route::get('/clientes/{id}/editar', [ClientController::class, 'edit'])->name('clientes.edit');
+    Route::get('/clientes/{id}/documento', [ClientController::class, 'document'])->name('clientes.documento');
     Route::put('/clientes/{id}', [ClientController::class, 'update'])->name('clientes.update');
     Route::delete('/clientes/{id}', [ClientController::class, 'destroy'])->name('clientes.destroy');
     Route::get('/clientes/{id}/imprimir', [ClientController::class, 'print'])->name('clientes.print');
