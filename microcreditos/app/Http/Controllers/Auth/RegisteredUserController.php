@@ -4,14 +4,12 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use Illuminate\Http\RedirectResponse;
+use App\Services\OneTimeCodeDelivery;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
-use Carbon\Carbon;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class RegisteredUserController extends Controller
 {
@@ -28,7 +26,7 @@ class RegisteredUserController extends Controller
      *
      * @throws ValidationException
      */
-    public function store(Request $request)
+    public function store(Request $request, OneTimeCodeDelivery $delivery)
     {
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -44,39 +42,37 @@ class RegisteredUserController extends Controller
             ]);
         }
 
-        $code = rand(100000, 999999);
+        $code = (string) random_int(100000, 999999);
 
         if ($user) {
             $user->update([
                 'name' => $request->name,
                 'password' => Hash::make($request->password),
-                'verification_code' => (string) $code,
-                'code_expires_at' => Carbon::now()->addMinutes(10),
+                'verification_code' => Hash::make($code),
+                'code_expires_at' => now()->addMinutes(10),
             ]);
         } else {
             $user = User::create([
                 'name' => $request->name,
                 'email' => $request->email,
                 'password' => Hash::make($request->password),
-                'verification_code' => (string) $code,
-                'code_expires_at' => Carbon::now()->addMinutes(10),
+                'verification_code' => Hash::make($code),
+                'code_expires_at' => now()->addMinutes(10),
             ]);
         }
 
-        Http::withHeaders([
-            'Authorization' => 'Bearer ' . env('RESEND_API_KEY'),
-            'Content-Type' => 'application/json',
-        ])->post('https://api.resend.com/emails', [
-            'from' => 'onboarding@resend.dev',
-            'to' => [$user->email],
-            'subject' => 'Código de Verificação de Conta',
-            'html' => "<div><h2>Código de Confirmação</h2><p>O seu código de verificação é: <strong>{$code}</strong></p><p>Este código expira em 10 minutos.</p></div>",
-        ]);
+        try {
+            $delivery->send($user, $code, 'verification');
+        } catch (TransportExceptionInterface $exception) {
+            report($exception);
+
+            throw ValidationException::withMessages([
+                'email' => 'Não foi possível enviar o código de verificação. Verifique a configuração do serviço de email e tente novamente.',
+            ]);
+        }
 
         session(['verify_user_id' => $user->id]);
 
-        Log::info("Código de Verificação: {$code} para {$user->email}");
-
-        return redirect()->route('verification.notice')->with('verification_code', $code);
+        return redirect()->route('verification.notice');
     }
 }

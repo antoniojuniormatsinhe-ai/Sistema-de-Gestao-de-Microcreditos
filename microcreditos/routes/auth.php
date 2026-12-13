@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
+use App\Http\Controllers\Auth\LoginChallengeController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
@@ -14,6 +15,15 @@ Route::middleware('guest')->group(function () {
         ->name('login');
 
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
+
+    Route::get('two-factor-challenge', [LoginChallengeController::class, 'show'])
+        ->name('login.challenge');
+    Route::post('two-factor-challenge', [LoginChallengeController::class, 'verify'])
+        ->name('login.challenge.verify');
+    Route::post('two-factor-challenge/resend', [LoginChallengeController::class, 'resend'])
+        ->name('login.challenge.resend');
+    Route::post('two-factor-challenge/cancel', [LoginChallengeController::class, 'cancel'])
+        ->name('login.challenge.cancel');
 
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');

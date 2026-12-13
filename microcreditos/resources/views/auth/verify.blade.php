@@ -5,10 +5,9 @@
         <h2>Verificação da conta</h2>
         <p class="verify-description">Introduza o código enviado para confirmar o seu endereço de email.</p>
 
-        @if (session('verification_code'))
+        @if (session('status'))
             <div class="verification-code">
-                <p style="margin: 0; font-size: 16px;">O seu código de verificação é:</p>
-                <h2 style="margin: 5px 0 0 0;">{{ session('verification_code') }}</h2>
+                <p style="margin: 0; font-size: 14px;">{{ session('status') }}</p>
             </div>
         @endif
 

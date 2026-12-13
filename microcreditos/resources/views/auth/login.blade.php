@@ -67,22 +67,11 @@
                     @enderror
                 </div>
 
-                <!-- Remember Me & Forgot Password -->
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center">
-                        <input id="remember_me" name="remember" type="checkbox"
-                            class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-slate-300 rounded cursor-pointer">
-                        <label for="remember_me" class="ml-2 block text-sm text-slate-600 cursor-pointer">
-                            Lembrar-me
-                        </label>
-                    </div>
-
+                <div class="flex justify-end">
                     @if (Route::has('password.request'))
-                        <div class="text-sm">
-                            <a href="{{ route('password.request') }}" class="font-medium text-blue-600 hover:text-blue-500 transition-colors">
-                                Esqueceu a senha?
-                            </a>
-                        </div>
+                        <a href="{{ route('password.request') }}" class="text-sm font-medium text-blue-600 hover:text-blue-500 transition-colors">
+                            Esqueceu a senha?
+                        </a>
                     @endif
                 </div>
                 <div class="mt-4">

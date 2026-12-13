@@ -26,6 +26,19 @@ WHATSAPP_REMINDER_DAYS_BEFORE=3
 
 Depois de aplicar as migrações, configure o cron do servidor para executar `php artisan schedule:run` a cada minuto. O agendamento envia os lembretes diariamente às 08:00, hora de Maputo. É possível testar manualmente com `php artisan whatsapp:send-loan-reminders`.
 
+## Sessões e verificação de acesso
+
+As sessões expiram após 15 minutos de inatividade e o cookie termina quando o navegador é fechado. Cada início de sessão por palavra-passe ou Google exige um código de seis dígitos enviado ao email da conta; o código expira em 10 minutos e as tentativas e reenvios têm limites.
+
+Confirme também estes valores no ambiente de produção existente, pois os valores atuais em `.env` substituem os padrões:
+
+```env
+SESSION_LIFETIME=15
+SESSION_EXPIRE_ON_CLOSE=true
+```
+
+Configure um transporte real de email antes de publicar. Para Resend, defina `RESEND_API_KEY` e `MAIL_FROM_ADDRESS` como um endereço remetente verificado no Resend. Em alternativa, configure `MAIL_MAILER=smtp` e as credenciais SMTP. O transporte `log` é recusado para estes códigos para evitar que apareçam nos logs. Execute `php artisan migrate --force` e atualize a cache de configuração depois da atualização.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
