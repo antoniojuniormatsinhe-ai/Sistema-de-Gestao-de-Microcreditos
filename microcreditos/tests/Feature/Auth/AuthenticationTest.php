@@ -3,6 +3,32 @@
 use App\Mail\OneTimeCodeMail;
 use App\Models\User;
 use Illuminate\Support\Facades\Mail;
+use Laravel\Socialite\Contracts\Provider;
+use Laravel\Socialite\Contracts\User as SocialiteUser;
+use Laravel\Socialite\Facades\Socialite;
+
+test('users can authenticate with Google without a login code', function () {
+    $googleUser = Mockery::mock(SocialiteUser::class);
+    $googleUser->shouldReceive('getEmail')->once()->andReturn('google@example.com');
+    $googleUser->shouldReceive('getName')->once()->andReturn('Google User');
+    $googleUser->shouldReceive('getId')->once()->andReturn('google-user-id');
+
+    $provider = Mockery::mock(Provider::class);
+    $provider->shouldReceive('stateless')->once()->andReturnSelf();
+    $provider->shouldReceive('user')->once()->andReturn($googleUser);
+    Socialite::shouldReceive('driver')->once()->with('google')->andReturn($provider);
+
+    $response = $this->get('/auth/google/callback');
+
+    $response->assertRedirect(route('dashboard.index', absolute: false));
+    $this->assertAuthenticated();
+    $this->assertDatabaseHas('users', [
+        'email' => 'google@example.com',
+        'google_id' => 'google-user-id',
+        'login_code_hash' => null,
+        'login_code_expires_at' => null,
+    ]);
+});
 
 test('login screen can be rendered', function () {
     $response = $this->get('/login');
