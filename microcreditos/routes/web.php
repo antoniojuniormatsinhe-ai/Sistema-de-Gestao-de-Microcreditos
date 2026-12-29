@@ -9,8 +9,8 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\VerificationController;
 use App\Http\Controllers\WhatsAppController;
 use App\Models\User;
-use App\Services\LoginCodeService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Laravel\Socialite\Facades\Socialite;
 
@@ -74,7 +74,7 @@ Route::middleware('auth')->group(function () {
 Route::get('/auth/google', function () {
     return Socialite::driver('google')->redirect();
 })->name('google.login');
-Route::get('/auth/google/callback', function (Request $request, LoginCodeService $loginCodeService) {
+Route::get('/auth/google/callback', function (Request $request) {
     // @pest-ignore-next-line
     $googleUser = Socialite::driver('google')->stateless()->user();
 
@@ -87,7 +87,9 @@ Route::get('/auth/google/callback', function (Request $request, LoginCodeService
         'email_verified_at' => now(),
     ]);
 
-    $loginCodeService->start($request, $user);
+    Auth::login($user);
+    $request->session()->forget('pending_login_user_id');
+    $request->session()->regenerate();
 
-    return redirect()->route('login.challenge');
+    return redirect()->intended(route('dashboard.index', absolute: false));
 });
